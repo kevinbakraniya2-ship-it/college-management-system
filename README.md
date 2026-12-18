@@ -1,9 +1,9 @@
-# College Management System
+# Portfolio & Project Manager
 
-A role-based Django web application for managing college academic records, courses, attendance, assessments, assignments, and notices.
+A full-stack personal portfolio web application built with Django, featuring a dark glassmorphism UI, user authentication, and owner-restricted project CRUD management.
 
-![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)
-![Django](https://img.shields.io/badge/Django-6.0.4-092E20?style=flat-square&logo=django)
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=flat-square&logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-6.0-092E20?style=flat-square&logo=django)
 ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?style=flat-square&logo=sqlite)
 ![License](https://img.shields.io/badge/License-MIT-purple?style=flat-square)
 
@@ -11,72 +11,16 @@ A role-based Django web application for managing college academic records, cours
 
 ## Demo
 
-https://github.com/user-attachments/assets/6c460b63-4001-4139-98d7-fd89a949085d
+https://github.com/user-attachments/assets/772a0013-0eb3-4bba-95b4-a43a7d0f1624
 
 ---
 
 ## Key Features
 
-- **Role-Specific Dashboards:** Dedicated **Teacher** and **Student** views gated by linked user profiles.
-- **Course & Roster Management:** Searchable and paginated student rosters for teachers' assigned courses.
-- **Attendance & Results:** Teachers can record attendance and enter assessment results with server-side validation.
-- **Assignments & Notices:** Teachers post course assignments and notices; **assignment downloads are enrollment-verified** so only enrolled students can access files.
-- **Relational Integrity:** Built with Django ORM, forms validation, and database constraints across academic entities.
-
----
-
-## System Workflow
-
-```mermaid
-flowchart TD
-    A[Staff adds academic records in Django Admin] --> DB[(College database)]
-    T[Teacher] --> L[Sign in]
-    S[Student] --> L
-    L --> V{Does the user have a linked role profile?}
-    V -->|Teacher| TD[Teacher dashboard]
-    V -->|Student| SD[Student dashboard]
-    V -->|No profile| X[Show access denied]
-
-    TD --> C[Teacher's assigned courses]
-    C --> R[Search or page through student roster]
-    C --> AT[Mark attendance]
-    C --> RS[Enter assessment results]
-    C --> AS[Post assignments]
-    C --> N[Post notices]
-
-    SD --> E[Student's own enrollments]
-    E --> O[View own courses, attendance, and results]
-    E --> CN[Read course assignments and notices]
-    CN --> D{Enrolled in this course?}
-    D -->|Yes| F[Download assignment]
-    D -->|No| X
-
-    R --> ORM[Django validation and ORM]
-    AT --> ORM
-    RS --> ORM
-    AS --> ORM
-    N --> ORM
-    ORM --> DB
-    DB --> TD
-    DB --> SD
-```
-
----
-
-## Data Model Relationships
-
-```text
-Department ──< Course
-Department ──< Student >── User
-Department ──< Teacher >── User
-Teacher >──< Course
-Student ──< Enrollment >── Course
-Enrollment ──< Attendance
-Course ──< Assessment
-Enrollment ──< Result >── Assessment
-Course ──< Assignment >── Teacher
-Course ──< Notice >── Teacher
-```
+- **User Authentication:** Sign up, login, and logout flows using Django's built-in authentication system.
+- **Owner-Restricted CRUD:** Authenticated users can create, edit, and delete only their own portfolio projects.
+- **Dark Glassmorphism UI:** Modular Django templates paired with custom responsive CSS.
+- **Protected Routes:** Login-required guards on project management endpoints and views.
 
 ---
 
@@ -84,74 +28,64 @@ Course ──< Notice >── Teacher
 
 | Layer | Technology |
 | --- | --- |
-| Backend | Python 3.13, Django 6.0.4 |
-| Frontend | Django Templates, HTML5, CSS3 |
-| Database | SQLite (local development) |
-| Config | `python-dotenv` |
+| Backend | Python, Django 6.0 |
+| Frontend | Django Templates, HTML5, CSS3, JavaScript |
+| Database | SQLite3 |
+| Auth | Django Built-in Authentication |
 
 ---
 
-## Run Locally on Windows
+## Getting Started
 
-Open PowerShell in the cloned project directory:
-
-1. **Clone & install dependencies:**
-   ```powershell
-   git clone https://github.com/kevinbakraniya2-ship-it/college-management-system.git
-   cd college-management-system
-   py -3.13 -m venv .venv
-   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/kevinbakraniya2-ship-it/portfolio-project-manager.git
+   cd portfolio-project-manager
    ```
 
-2. **Configure local environment:**
-   ```powershell
-   Copy-Item .env.example .env
-   .\.venv\Scripts\python.exe -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
-   ```
-   Paste the generated key into `DJANGO_SECRET_KEY` inside `.env` (keep `.env` private).
+2. **Create and activate a virtual environment:**
+   ```bash
+   python -m venv venv
 
-3. **Initialize database & admin account:**
-   ```powershell
-   .\.venv\Scripts\python.exe manage.py migrate
-   .\.venv\Scripts\python.exe manage.py createsuperuser
+   # Windows
+   venv\Scripts\activate
+
+   # macOS / Linux
+   source venv/bin/activate
    ```
 
-4. **Start the server:**
-   ```powershell
-   .\.venv\Scripts\python.exe manage.py runserver
+3. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
    ```
-   - **App:** http://127.0.0.1:8000/
-   - **Django Admin:** http://127.0.0.1:8000/admin/ *(add departments, courses, and student/teacher profiles here first)*
 
----
+4. **Configure environment variables:**
+   Create a `.env` file in the project root:
+   ```env
+   SECRET_KEY=your-secret-key-here
+   DEBUG=True
+   ```
 
-## Run Automated Checks
-
-```powershell
-.\.venv\Scripts\python.exe manage.py check
-.\.venv\Scripts\python.exe manage.py test
-```
+5. **Run migrations & start the server:**
+   ```bash
+   python manage.py migrate
+   python manage.py createsuperuser  # optional
+   python manage.py runserver
+   ```
+   Visit **http://127.0.0.1:8000/**
 
 ---
 
 ## Project Structure
 
 ```text
-academics/      Models, forms, validation, and migrations for college records
-config/         Django settings and URL configuration
-core/           Pages, dashboards, templates, and CSS
-manage.py       Django CLI entry point
-requirements.txt
-.env.example    Safe template for local settings
+portfolio-project-manager/
+├── home/                   # Main app (models, views, forms, templates, static CSS)
+├── myproject/              # Django project configuration & settings
+├── .gitignore
+├── manage.py
+└── requirements.txt
 ```
-
----
-
-## Future Improvements
-
-- Production deployment with PostgreSQL and HTTPS
-- Dedicated analytics/reporting page and timetable management
-- Email notifications for new assignments and notices
 
 ---
 
@@ -165,4 +99,4 @@ requirements.txt
 
 ## License
 
-This project is licensed under the **MIT License**. See [LICENSE](LICENSE) for details.
+This project is licensed under the **MIT License**.
